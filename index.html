@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wish List — Intercambio de regalos</title>
+
+  <!-- Tipografía 'Plus Jakarta Sans' -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ==================== BARRA SUPERIOR (compartida) ==================== -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <strong>Wish List</strong>
+      </div>
+
+      <nav class="stepper" id="stepper">
+        <span class="step active" data-step="1">01 La sala</span>
+        <span class="step-sep">—</span>
+        <span class="step" data-step="2">02 El test</span>
+        <span class="step-sep">—</span>
+        <span class="step" data-step="3">03 El intercambio</span>
+      </nav>
+
+      <div class="topbar-right">
+        <button class="btn-outline hidden" id="btn-hide-screen" onclick="togglePrivacy(true)">Ocultar pantalla</button>
+        <div class="room-badge">SALA: #NV26</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ================= VISTA: LA SALA (LOBBY) ================= -->
+    <section id="view-lobby" class="view lobby active">
+      <div class="lobby-grid">
+        <!-- Columna izquierda -->
+        <div class="left-panel">
+          <span class="pill-tag">LOBBY DEL INTERCAMBIO</span>
+          <h1>Participantes<br>en la sala.</h1>
+          <p class="subtitle">Revisa quiénes ya están listos antes de iniciar la ronda de cuestionarios (<span id="count-text">0/0</span>).</p>
+
+          <div class="secondary-buttons">
+            <button type="button" class="btn-outline" id="btn-rules">Instrucciones del juego</button>
+            <button type="button" class="btn-outline" id="btn-settings">Ajustes del grupo</button>
+          </div>
+
+          <button type="button" id="btn-start" class="btn-primary">Iniciar ronda de cuestionarios →</button>
+          <p class="helper-text">Todos los participantes activos deben estar listos (mínimo 3).</p>
+          <p id="start-error-msg" class="error-text"></p>
+        </div>
+
+        <!-- Columna derecha -->
+        <div class="right-panel">
+          <div class="list-header">
+            <span>LISTA DE PARTICIPANTES</span>
+            <span id="badge-counter">0 / 0 LISTOS</span>
+          </div>
+
+          <ul id="participants-list" class="participants"></ul>
+
+          <div id="add-form" class="add-form hidden">
+            <input type="text" id="new-name" placeholder="Escribe un nombre..." autocomplete="off" maxlength="20">
+            <button type="button" id="btn-confirm-add" class="btn-confirm">Guardar</button>
+            <button type="button" id="btn-cancel-add" class="btn-cancel">✕</button>
+          </div>
+
+          <button type="button" id="btn-show-add" class="btn-add">+ Añadir participante</button>
+          <p id="error-msg" class="error-text"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VISTA: INICIO DEL TEST ================= -->
+    <section id="view-home" class="view">
+      <div class="grid-hero">
+        <div class="card hero-main">
+          <span class="eyebrow">UN BUEN REGALO EMPIEZA POR CONOCERTE</span>
+          <h1>Menos adivinar.<br>Más acertar.</h1>
+          <p class="subtitle">
+            Descubre tu personalidad de regalos y dale una buena pista a quien te toque en el intercambio.
+          </p>
+
+          <div class="pills-row">
+            <span class="pill" id="pill-questions">20 preguntas</span>
+            <span class="pill">≈ 5 minutos</span>
+            <span class="pill">100% tu turno</span>
+          </div>
+
+          <div class="hero-actions">
+            <button class="btn-primary" onclick="startFlow()">Comenzar el test</button>
+            <small id="home-note"></small>
+          </div>
+        </div>
+
+        <div class="card hero-side">
+          <span class="eyebrow">INTERCAMBIO ENTRE AMIGOS</span>
+          <div class="big-number">05</div>
+          <h3>PERSONALIDADES</h3>
+          <hr class="divider">
+          <p class="muted">Un dispositivo. Un turno a la vez. Cero spoilers.</p>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h2>A cada gusto, su regalo.</h2>
+        <span class="muted">No hay respuestas correctas. Solo las tuyas.</span>
+      </div>
+
+      <div class="grid-5">
+        <div class="card mini-card"><span class="num">01</span><h4>Tech</h4><p>Lo nuevo te llama.</p></div>
+        <div class="card mini-card"><span class="num">02</span><h4>Creative</h4><p>Siempre estás creando.</p></div>
+        <div class="card mini-card"><span class="num">03</span><h4>Active</h4><p>Tu mejor plan se mueve.</p></div>
+        <div class="card mini-card"><span class="num">04</span><h4>Cozy</h4><p>Tu lugar feliz, en casa.</p></div>
+        <div class="card mini-card"><span class="num">05</span><h4>Style</h4><p>Los detalles hablan de ti.</p></div>
+      </div>
+    </section>
+
+    <!-- ================= VISTA: AVISO DE TURNO ================= -->
+    <section id="view-turn-intro" class="view">
+      <div class="grid-2">
+        <div class="card">
+          <span class="eyebrow">INTERCAMBIO ENTRE AMIGOS</span>
+          <p class="muted mt-1">ANTES DE EMPEZAR</p>
+          <h2>Este turno es de...</h2>
+          <div class="participant-name" id="intro-player-name"></div>
+          <p class="subtitle">Pasa el dispositivo a esta persona. Los demás, miren hacia otro lado un momento.</p>
+          <button class="btn-primary mt-2" onclick="beginQuestions()">Soy yo, empezar</button>
+          <p class="caption mt-1">Al pulsar confirmas que eres la persona indicada.</p>
+        </div>
+
+        <div class="card card-lavender">
+          <div class="big-purple-num" id="intro-player-num">01</div>
+          <h3>No abras el test por otra persona.</h3>
+          <p class="muted mt-1">Al continuar verás preguntas personales. Responde sin que nadie mire tu pantalla.</p>
+          <hr class="divider">
+          <span class="eyebrow purple">EL PACTO DEL INTERCAMBIO</span>
+          <p class="strong-text">Lo que respondes en tu turno, se queda en tu turno.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VISTA: CUESTIONARIO ================= -->
+    <section id="view-quiz" class="view">
+      <div class="grid-quiz">
+        <div class="card quiz-left">
+          <div>
+            <div class="quiz-badges">
+              <span class="pill" id="quiz-player-badge">TURNO DE</span>
+              <span class="pill" id="quiz-counter">PREGUNTA 01 / 20</span>
+            </div>
+            <h2 id="question-title" class="mt-2">Título de la pregunta</h2>
+            <p id="question-subtitle" class="subtitle mt-1">Subtítulo descriptivo</p>
+          </div>
+
+          <div class="quiz-footer-note">
+            <p><strong>Elige lo que más se parezca a ti.</strong></p>
+            <p class="muted">Toca una opción para pasar a la siguiente pregunta. No hay respuestas correctas ni incorrectas.</p>
+          </div>
+        </div>
+
+        <div class="card quiz-right">
+          <span class="eyebrow">ME QUEDO CON...</span>
+          <div id="options-container" class="options-list mt-1"></div>
+          <p class="caption mt-2">Tus respuestas no se muestran a los demás participantes.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VISTA: PANTALLA OCULTA ================= -->
+    <section id="view-privacy" class="view">
+      <div class="grid-2">
+        <div class="card">
+          <span class="eyebrow">INTERCAMBIO ENTRE AMIGOS</span>
+          <p class="muted mt-1">PANTALLA OCULTA</p>
+          <h2>Un momento,<br>esto es privado.</h2>
+          <p class="subtitle mt-1">Tus respuestas no están a la vista. Continúa cuando vuelvas a estar a solas.</p>
+          <button class="btn-primary mt-2" onclick="togglePrivacy(false)">Volver a mi pantalla</button>
+        </div>
+
+        <div class="card card-lavender">
+          <div class="purple-bar"></div>
+          <h3>Tu turno sigue donde lo dejaste.</h3>
+          <p class="muted mt-1">No hace falta responder otra vez. Vuelve solo cuando tengas el dispositivo contigo.</p>
+          <hr class="divider">
+          <span class="eyebrow purple">EL PACTO DEL INTERCAMBIO</span>
+          <p class="strong-text">Lo que respondes en tu turno, se queda en tu turno.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VISTA: RESULTADO ================= -->
+    <section id="view-result" class="view">
+      <div class="grid-quiz">
+        <div class="card" id="result-theme-card">
+          <span class="pill white-pill" id="result-answered-badge">SOLO PARA TI · 20/20 RESPONDIDAS</span>
+          <p class="eyebrow mt-2">TU PERSONALIDAD ES</p>
+          <h1 class="result-title" id="result-name">Tech</h1>
+          <h3 id="result-tagline"></h3>
+          <p class="subtitle mt-1" id="result-desc"></p>
+          <div class="pills-row mt-2" id="result-tags"></div>
+          <p class="caption mt-2">Un perfil para inspirar regalos, no para ponerte una etiqueta.</p>
+        </div>
+
+        <div class="card">
+          <span class="eyebrow">REGALOS QUE VAN CONTIGO</span>
+          <h2>Pequeñas pistas.<br>Grandes aciertos.</h2>
+          <p class="muted">Tres ideas para que el próximo regalo se sienta más tú.</p>
+          <div id="gifts-container" class="gifts-list mt-1"></div>
+
+          <button class="btn-primary full-width mt-2" onclick="finishTurn()">Ocultar y terminar mi turno</button>
+          <p class="caption text-center mt-1">Al continuar, tu resultado deja de verse. No pases el dispositivo antes.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VISTA: PAUSA SIN SPOILERS ================= -->
+    <section id="view-pause" class="view">
+      <div class="grid-2">
+        <div class="card">
+          <span class="eyebrow">INTERCAMBIO ENTRE AMIGOS</span>
+          <p class="muted mt-1">SIN SPOILERS</p>
+          <h2>Tu turno terminó.<br>Tu resultado ya no está a la vista.</h2>
+          <p class="subtitle mt-1">Ahora sí, puedes pasar el dispositivo.</p>
+          <button class="btn-primary mt-2" onclick="nextParticipant()">Continuar con el intercambio →</button>
+        </div>
+
+        <div class="card card-lavender">
+          <div class="big-purple-num" id="pause-next-num">02</div>
+          <h3>Una pausa antes del siguiente turno.</h3>
+          <p class="muted mt-1">No retrocedas para consultar respuestas ajenas. La siguiente persona empezará con el test en blanco.</p>
+          <hr class="divider">
+          <span class="eyebrow purple">EL PACTO DEL INTERCAMBIO</span>
+          <p class="strong-text">Lo que respondes en tu turno, se queda en tu turno.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VISTA: FINAL ================= -->
+    <section id="view-final" class="view">
+      <div class="grid-2">
+        <div class="card">
+          <span class="eyebrow">INTERCAMBIO ENTRE AMIGOS</span>
+          <p class="muted mt-1">TODO LISTO</p>
+          <h2>Ya conocemos<br>sus gustos.</h2>
+          <p class="subtitle mt-1" id="final-text">Todos los participantes completaron su test. Ahora empieza la parte bonita: elegir un regalo.</p>
+          <div class="btn-row mt-2">
+            <button class="btn-primary" onclick="abrirConfiguracionSorteo()">Continuar al sorteo →</button>
+            <button class="btn-outline" onclick="resetAll()">Volver a la sala</button>
+          </div>
+        </div>
+
+        <div class="card card-green">
+          <div class="check-icon">✓</div>
+          <h3>Más intención. Menos regalos al azar.</h3>
+          <p class="muted mt-1">Los resultados no se muestran en grupo. El sorteo y el envío de pistas serían el siguiente paso.</p>
+          <hr class="divider">
+          <span class="eyebrow purple">EL PACTO DEL INTERCAMBIO</span>
+          <p class="strong-text">Lo que respondes en tu turno, se queda en tu turno.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SORTEO · PASO 1 DE 3: CONFIGURA Y REGISTRA ================= -->
+    <section id="view-draw-setup" class="view">
+      <div class="grid-2 draw-grid">
+        <div class="draw-left">
+          <span class="pill-tag">PASO 1 DE 3</span>
+          <h1>Configura y registra los participantes.</h1>
+          <p class="subtitle">Selecciona quiénes participarán en el sorteo para comenzar.</p>
+
+          <p class="select-count" id="draw-count">0 seleccionados</p>
+          <div class="select-list" id="draw-list"></div>
+
+          <button type="button" class="btn-primary btn-purple full-width" id="btn-start-draw" onclick="iniciarSorteo()">Iniciar sorteo →</button>
+          <p class="caption text-center mt-1">Mínimo 3 participantes para realizar el intercambio.</p>
+          <p class="error-text text-center" id="draw-error"></p>
+        </div>
+
+        <div class="card card-lavender">
+          <div class="big-purple-num">03</div>
+          <h2>Reglas antes<br>de sortear.</h2>
+          <p class="muted mt-1">Asegúrate de que todos estén registrados. El sistema asignará a cada persona de forma aleatoria y secreta.</p>
+          <hr class="divider">
+          <span class="eyebrow purple">EL PACTO DEL INTERCAMBIO</span>
+          <p class="strong-text">Nadie sabrá quién le regala hasta el día del intercambio.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SORTEO · PASO 2 DE 3: AVISO DE TURNO ================= -->
+    <section id="view-draw-turn" class="view">
+      <div class="grid-2">
+        <div class="card">
+          <span class="eyebrow">INTERCAMBIO ENTRE AMIGOS</span>
+          <p class="muted mt-1">PASO 2 DE 3 · TU ASIGNACIÓN</p>
+          <h2>Este turno es de...</h2>
+          <div class="participant-name" id="draw-turn-name"></div>
+          <p class="subtitle">Pasa el dispositivo a esta persona. Los demás, miren hacia otro lado un momento.</p>
+          <button class="btn-primary btn-purple mt-2" onclick="verAsignacion()">Soy yo, ver mi asignación</button>
+          <p class="caption mt-1">Al pulsar confirmas que eres la persona indicada.</p>
+        </div>
+
+        <div class="card card-lavender">
+          <div class="big-purple-num" id="draw-turn-num">01</div>
+          <h3>Tu asignación es secreta.</h3>
+          <p class="muted mt-1">Verás a quién le toca regalarte y unas ideas basadas en su test. Nadie más debe verlo.</p>
+          <hr class="divider">
+          <span class="eyebrow purple">EL PACTO DEL INTERCAMBIO</span>
+          <p class="strong-text">Nadie sabrá quién le regala hasta el día del intercambio.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SORTEO · PASO 2 DE 3: RESULTADO PRIVADO ================= -->
+    <section id="view-draw-reveal" class="view">
+      <div class="grid-quiz">
+        <div class="card" id="draw-reveal-card">
+          <span class="pill white-pill" id="draw-reveal-badge">SOLO PARA TI · SORTEO</span>
+          <p class="eyebrow mt-2">TE TOCA REGALARLE A</p>
+          <h1 class="result-title" id="draw-receiver-name"></h1>
+          <h3 id="draw-receiver-tagline"></h3>
+          <p class="subtitle mt-1" id="draw-receiver-desc"></p>
+          <div class="pills-row mt-2" id="draw-receiver-tags"></div>
+          <p class="caption mt-2">Guarda el secreto hasta el día del intercambio.</p>
+        </div>
+
+        <div class="card">
+          <span class="eyebrow">IDEAS PARA SU REGALO</span>
+          <h2>Pequeñas pistas.<br>Grandes aciertos.</h2>
+          <p class="muted">Tres ideas según lo que respondió en su test.</p>
+          <div id="draw-gifts" class="gifts-list mt-1"></div>
+
+          <button class="btn-primary btn-purple full-width mt-2" onclick="terminarTurnoSorteo()">Ocultar y terminar mi turno</button>
+          <p class="caption text-center mt-1">Al continuar, tu asignación deja de verse. No pases el dispositivo antes.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SORTEO · PASO 3 DE 3: LISTO ================= -->
+    <section id="view-draw-done" class="view">
+      <div class="grid-2">
+        <div class="card">
+          <span class="eyebrow">INTERCAMBIO ENTRE AMIGOS</span>
+          <p class="muted mt-1">PASO 3 DE 3 · SORTEO COMPLETADO</p>
+          <h2>Todos ya saben<br>a quién regalar.</h2>
+          <p class="subtitle mt-1">Cada persona vio su asignación en privado. Nos vemos el día del intercambio.</p>
+
+          <div class="btn-row mt-2">
+            <button class="btn-primary btn-purple" onclick="resetAll()">Volver a la sala</button>
+            <button class="btn-outline" onclick="abrirConfiguracionSorteo()">Repetir sorteo</button>
+          </div>
+
+          <button class="btn-link mt-2" id="btn-toggle-summary" onclick="mostrarResumenSorteo()">Ver emparejamientos (solo anfitrión)</button>
+          <ul class="pairs-list hidden" id="draw-summary"></ul>
+          <p class="caption mt-1 hidden" id="draw-summary-note">Esto revela todo el sorteo. Úsalo solo para verificar o si todos están de acuerdo.</p>
+        </div>
+
+        <div class="card card-green">
+          <div class="check-icon">✓</div>
+          <h3>Más intención. Menos regalos al azar.</h3>
+          <p class="muted mt-1">El sorteo garantiza que nadie se regale a sí mismo.</p>
+          <hr class="divider">
+          <span class="eyebrow purple">EL PACTO DEL INTERCAMBIO</span>
+          <p class="strong-text">Nadie sabrá quién le regala hasta el día del intercambio.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="container footer">
+    <span>Hecho para regalar con intención.</span>
+    <span id="footer-right">Un dispositivo. Un turno a la vez. Cero spoilers.</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
