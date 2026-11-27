@@ -309,6 +309,9 @@ function showView(viewId) {
 
   if (viewId !== "view-privacy") lastActiveView = viewId;
 
+  // El catálogo nunca debe quedar abierto fuera de la pantalla de resultado
+  if (viewId !== "view-result") cerrarCatalogo();
+
   // El botón "Ocultar pantalla" solo aparece en preguntas y resultado
   document.getElementById("btn-hide-screen")
     .classList.toggle("hidden", !(viewId === "view-quiz" || viewId === "view-result" || viewId === "view-draw-reveal"));
@@ -541,6 +544,128 @@ function htmlRegalos(gifts) {
   `).join("");
 }
 
+// =====================================================================
+//  CATÁLOGO Y LISTA DE DESEOS (se arma cuando sale el resultado)
+// =====================================================================
+// Para usar fotos reales: agrega "img: 'imagenes/archivo.jpg'" y cambia
+// el <div class="product-img"> de htmlProducto() por un <img>.
+const CATALOGO = [
+  { id: 1,  perfil: "Tech",     emoji: "📱", nombre: "Soporte para celular",          precio: 189, desc: "Un lugar práctico para tus videollamadas o tu escritorio." },
+  { id: 2,  perfil: "Tech",     emoji: "🔌", nombre: "Organizador de cables",         precio: 149, desc: "Pequeño, útil y perfecto para tener todo en orden." },
+  { id: 3,  perfil: "Tech",     emoji: "🎧", nombre: "Audífonos inalámbricos",        precio: 899, desc: "Para acompañar tus playlists, juegos y nuevos descubrimientos." },
+  { id: 4,  perfil: "Creative", emoji: "📓", nombre: "Libreta de bocetos",            precio: 129, desc: "Espacio en blanco para todas esas ideas que vienen." },
+  { id: 5,  perfil: "Creative", emoji: "🎨", nombre: "Set de acuarelas",              precio: 349, desc: "Una invitación a probar, mezclar y crear sin reglas." },
+  { id: 6,  perfil: "Creative", emoji: "🏺", nombre: "Taller creativo",               precio: 699, desc: "Cerámica, ilustración o una nueva técnica por descubrir." },
+  { id: 7,  perfil: "Active",   emoji: "🥤", nombre: "Botella reutilizable",          precio: 259, desc: "Tu compañera para entrenar o salir de paseo." },
+  { id: 8,  perfil: "Active",   emoji: "🎒", nombre: "Mochila ligera",                precio: 549, desc: "Para llevar lo necesario en tu próxima escapada." },
+  { id: 9,  perfil: "Active",   emoji: "🧗", nombre: "Clase o experiencia deportiva", precio: 450, desc: "Una oportunidad de probar un reto diferente." },
+  { id: 10, perfil: "Cozy",     emoji: "🕯️", nombre: "Vela aromática",                precio: 199, desc: "Un detalle cálido para acompañar tus pausas." },
+  { id: 11, perfil: "Cozy",     emoji: "🍵", nombre: "Taza y selección de té",        precio: 279, desc: "Un nuevo ritual para tus tardes sin prisa." },
+  { id: 12, perfil: "Cozy",     emoji: "🧸", nombre: "Manta suave",                   precio: 459, desc: "La pieza que faltaba para tu rincón favorito." },
+  { id: 13, perfil: "Style",    emoji: "🧣", nombre: "Pañuelo estampado",             precio: 169, desc: "Un toque de color para reinventar tus combinaciones." },
+  { id: 14, perfil: "Style",    emoji: "👜", nombre: "Accesorio de diseño",           precio: 389, desc: "Una pieza diferente que conecte con tu estilo." },
+  { id: 15, perfil: "Style",    emoji: "🎁", nombre: "Tarjeta de tu tienda favorita", precio: 500, desc: "La libertad de elegir eso que ya tenías en mente." }
+];
+
+let listaDeseos = [];            // ids de productos de quien está en turno
+let filtroCatalogo = "Todos";
+
+const formatoPrecio = n => "$" + n.toLocaleString("es-MX");
+const productoPorId = id => CATALOGO.find(p => p.id === id);
+
+// HTML de un producto (conBoton = true muestra "Quitar")
+function htmlProducto(p, conBoton) {
+  return `
+    <div class="wish-item">
+      <div class="product-img theme-${p.perfil}">${p.emoji}</div>
+      <div class="wish-info">
+        <span class="eyebrow">${p.perfil}</span>
+        <strong>${p.nombre}</strong>
+        <p class="caption">${p.desc}</p>
+      </div>
+      <div class="wish-side">
+        <span class="wish-price">${formatoPrecio(p.precio)}</span>
+        ${conBoton ? `<button type="button" class="btn-remove" onclick="quitarDeseo(${p.id})">Quitar</button>` : ""}
+      </div>
+    </div>
+  `;
+}
+
+function renderListaDeseos() {
+  const items = listaDeseos.map(productoPorId).filter(Boolean);
+  document.getElementById("gifts-container").innerHTML = items.length
+    ? items.map(p => htmlProducto(p, true)).join("")
+    : '<p class="wish-empty">Tu lista está vacía. Agrega ideas desde el catálogo.</p>';
+  // Si el index.html no es el nuevo, estos elementos no existen: no truena
+  const elCount = document.getElementById("wish-count");
+  const elTotal = document.getElementById("wish-total");
+  const elError = document.getElementById("wish-error");
+  if (elCount) elCount.textContent = items.length;
+  if (elTotal) elTotal.textContent = formatoPrecio(items.reduce((suma, p) => suma + p.precio, 0));
+  if (elError) elError.textContent = "";
+}
+
+function quitarDeseo(id) {
+  listaDeseos = listaDeseos.filter(x => x !== id);
+  renderListaDeseos();
+  renderCatalogo();
+}
+
+// En el catálogo el mismo botón agrega o quita
+function alternarDeseo(id) {
+  if (listaDeseos.includes(id)) listaDeseos = listaDeseos.filter(x => x !== id);
+  else listaDeseos.push(id);
+  renderListaDeseos();
+  renderCatalogo();
+}
+
+function abrirCatalogo() {
+  filtroCatalogo = "Todos";
+  renderCatalogo();
+  document.getElementById("catalog-modal").classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+}
+
+function cerrarCatalogo() {
+  const modal = document.getElementById("catalog-modal");
+  if (!modal) return;
+  modal.classList.add("hidden");
+  document.body.style.overflow = "";
+}
+
+function filtrarCatalogo(f) {
+  filtroCatalogo = f;
+  renderCatalogo();
+}
+
+function renderCatalogo() {
+  const filtros = ["Todos", ...Object.keys(profiles)];
+  document.getElementById("catalog-filters").innerHTML = filtros
+    .map(f => `<button type="button" class="chip ${f === filtroCatalogo ? "on" : ""}" onclick="filtrarCatalogo('${f}')">${f}</button>`)
+    .join("");
+
+  document.getElementById("catalog-list").innerHTML = CATALOGO
+    .filter(p => filtroCatalogo === "Todos" || p.perfil === filtroCatalogo)
+    .map(p => {
+      const agregado = listaDeseos.includes(p.id);
+      return `
+        <div class="catalog-item">
+          <div class="product-img sm theme-${p.perfil}">${p.emoji}</div>
+          <div>
+            <strong>${p.nombre}</strong>
+            <p class="caption">${p.desc}</p>
+            <span class="wish-price">${formatoPrecio(p.precio)}</span>
+          </div>
+          <button type="button" class="btn-catalog ${agregado ? "added" : ""}" onclick="alternarDeseo(${p.id})">
+            ${agregado ? "Añadido ✓ · Quitar" : "Agregar"}
+          </button>
+        </div>`;
+    }).join("");
+}
+
+// Esc cierra el catálogo
+document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarCatalogo(); });
+
 // Calcula el perfil ganador y aplica su tema visual
 function showResult() {
   const winner = Object.keys(scores).reduce((a, b) => scores[a] >= scores[b] ? a : b);
@@ -558,7 +683,9 @@ function showResult() {
     .map(t => `<span class="pill white-pill">${t}</span>`)
     .join("");
 
-  document.getElementById("gifts-container").innerHTML = htmlRegalos(data.gifts);
+  // La lista arranca con las 3 ideas de su personalidad; puede quitar o agregar
+  listaDeseos = CATALOGO.filter(p => p.perfil === winner).map(p => p.id);
+  renderListaDeseos();
 
   showView("view-result");
 }
@@ -577,8 +704,19 @@ function guardarResultados() {
 }
 
 function finishTurn() {
-  // Guardamos el perfil de quien acaba de terminar (sin mostrarlo en pantalla)
-  resultados.push({ nombre: participantes[currentPlayerIndex].nombre, perfil: ultimoGanador });
+  if (listaDeseos.length === 0) {
+    const elError = document.getElementById("wish-error");
+    if (elError) elError.textContent = "⚠️ Agrega al menos una idea a tu lista para continuar.";
+    return;
+  }
+  cerrarCatalogo();
+
+  // Guardamos el perfil y la lista de quien acaba de terminar (sin mostrarlos en pantalla)
+  resultados.push({
+    nombre: participantes[currentPlayerIndex].nombre,
+    perfil: ultimoGanador,
+    deseos: [...listaDeseos]
+  });
   guardarResultados();
 
   if (currentPlayerIndex < participantes.length - 1) {
@@ -739,7 +877,11 @@ function verAsignacion() {
     document.getElementById("draw-receiver-desc").textContent = data.desc;
     document.getElementById("draw-receiver-tags").innerHTML =
       data.tags.map(t => `<span class="pill white-pill">${t}</span>`).join("");
-    document.getElementById("draw-gifts").innerHTML = htmlRegalos(data.gifts);
+    // Muestra la lista que armó esa persona (si no hay, las ideas de su perfil)
+    const deseos = (registro.deseos || []).map(productoPorId).filter(Boolean);
+    document.getElementById("draw-gifts").innerHTML = deseos.length
+      ? deseos.map(p => htmlProducto(p, false)).join("")
+      : htmlRegalos(data.gifts);
   } else {
     // Si esta persona no tiene test guardado, mostramos solo el nombre
     document.getElementById("draw-receiver-tagline").textContent = "";

@@ -213,8 +213,15 @@
         <div class="card">
           <span class="eyebrow">REGALOS QUE VAN CONTIGO</span>
           <h2>Pequeñas pistas.<br>Grandes aciertos.</h2>
-          <p class="muted">Tres ideas para que el próximo regalo se sienta más tú.</p>
+          <p class="muted">Esta es tu lista de deseos: quita lo que no te late o agrega más ideas del catálogo.</p>
           <div id="gifts-container" class="gifts-list mt-1"></div>
+
+          <button type="button" class="btn-add-product mt-1" onclick="abrirCatalogo()">+ Agregar otro producto</button>
+          <div class="wish-summary">
+            <span><strong id="wish-count">0</strong> ideas guardadas</span>
+            <span>Valor aproximado: <strong id="wish-total">$0</strong></span>
+          </div>
+          <p class="error-text text-center" id="wish-error"></p>
 
           <button class="btn-primary full-width mt-2" onclick="finishTurn()">Ocultar y terminar mi turno</button>
           <p class="caption text-center mt-1">Al continuar, tu resultado deja de verse. No pases el dispositivo antes.</p>
@@ -336,7 +343,7 @@
         <div class="card">
           <span class="eyebrow">IDEAS PARA SU REGALO</span>
           <h2>Pequeñas pistas.<br>Grandes aciertos.</h2>
-          <p class="muted">Tres ideas según lo que respondió en su test.</p>
+          <p class="muted">Las ideas que guardó en su lista de deseos.</p>
           <div id="draw-gifts" class="gifts-list mt-1"></div>
 
           <button class="btn-primary btn-purple full-width mt-2" onclick="terminarTurnoSorteo()">Ocultar y terminar mi turno</button>
@@ -381,6 +388,18 @@
     <span>Hecho para regalar con intención.</span>
     <span id="footer-right">Un dispositivo. Un turno a la vez. Cero spoilers.</span>
   </footer>
+
+  <!-- ==================== CATÁLOGO DE PRODUCTOS (panel lateral) ==================== -->
+  <div class="modal-overlay hidden" id="catalog-modal" onclick="if(event.target===this)cerrarCatalogo()">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-label="Catálogo de productos">
+      <div class="modal-head">
+        <h2>Catálogo</h2>
+        <button type="button" class="btn-outline" onclick="cerrarCatalogo()">Cerrar ✕</button>
+      </div>
+      <div class="chips-row" id="catalog-filters"></div>
+      <div id="catalog-list"></div>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>

@@ -535,3 +535,132 @@ h2 { font-size: 1.9rem; line-height: 1.15; letter-spacing: -0.02em; }
 }
 
 .pairs-list li span { color: var(--purple); font-weight: 700; margin: 0 6px; }
+
+/* =====================================================================
+   LISTA DE DESEOS Y CATÁLOGO (pantalla de resultado)
+   ===================================================================== */
+.product-img {
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.1rem;
+  flex-shrink: 0;
+}
+.product-img.sm { width: 56px; height: 56px; font-size: 1.7rem; border-radius: 14px; }
+
+.wish-item {
+  display: grid;
+  grid-template-columns: 72px 1fr auto;
+  gap: 16px;
+  align-items: center;
+  background: var(--bg);
+  border-radius: 16px;
+  padding: 12px 16px 12px 12px;
+}
+.wish-info strong { display: block; font-size: 1rem; }
+.wish-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.wish-price { font-weight: 700; font-size: 0.95rem; }
+.wish-empty { text-align: center; color: var(--muted); padding: 24px 8px; }
+
+.btn-remove {
+  background: none;
+  border: 1px solid var(--border);
+  color: #C0392B;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-remove:hover { background: #FDECEA; }
+
+.btn-add-product {
+  width: 100%;
+  background: none;
+  border: 1.5px dashed var(--purple);
+  color: var(--purple);
+  padding: 14px;
+  border-radius: 16px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.btn-add-product:hover { background: #F1EDFC; }
+
+.wish-summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px 16px;
+  background: var(--lavender-bg);
+  border-radius: 14px;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.wish-summary strong { color: var(--text); }
+
+/* Panel lateral del catálogo */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(24, 24, 27, 0.5);
+  z-index: 50;
+  display: flex;
+  justify-content: flex-end;
+}
+.modal-panel {
+  background: var(--bg);
+  width: min(520px, 100%);
+  height: 100%;
+  overflow-y: auto;
+  padding: 24px;
+}
+.modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.chips-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+
+.chip {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.chip.on { background: var(--purple); border-color: var(--purple); color: #FFF; }
+
+.catalog-item {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 10px;
+  margin-bottom: 8px;
+}
+.catalog-item strong { font-size: 0.95rem; }
+
+.btn-catalog {
+  background: var(--purple);
+  color: #FFF;
+  border: none;
+  padding: 9px 14px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.btn-catalog.added { background: var(--lavender-bg); color: var(--purple); }
+
+@media (max-width: 860px) {
+  .wish-item { grid-template-columns: 56px 1fr; }
+  .wish-item .product-img { width: 56px; height: 56px; font-size: 1.6rem; }
+  .wish-side { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; }
+}
