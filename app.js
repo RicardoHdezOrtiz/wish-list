@@ -549,7 +549,7 @@ function htmlRegalos(gifts) {
 // =====================================================================
 // Para usar fotos reales: agrega "img: 'imagenes/archivo.jpg'" y cambia
 // el <div class="product-img"> de htmlProducto() por un <img>.
-const CATALOGO = [
+/* const CATALOGO = [
   { id: 1,  perfil: "Tech",     emoji: "📱", nombre: "Soporte para celular",          precio: 189, desc: "Un lugar práctico para tus videollamadas o tu escritorio." },
   { id: 2,  perfil: "Tech",     emoji: "🔌", nombre: "Organizador de cables",         precio: 149, desc: "Pequeño, útil y perfecto para tener todo en orden." },
   { id: 3,  perfil: "Tech",     emoji: "🎧", nombre: "Audífonos inalámbricos",        precio: 899, desc: "Para acompañar tus playlists, juegos y nuevos descubrimientos." },
@@ -565,7 +565,20 @@ const CATALOGO = [
   { id: 13, perfil: "Style",    emoji: "🧣", nombre: "Pañuelo estampado",             precio: 169, desc: "Un toque de color para reinventar tus combinaciones." },
   { id: 14, perfil: "Style",    emoji: "👜", nombre: "Accesorio de diseño",           precio: 389, desc: "Una pieza diferente que conecte con tu estilo." },
   { id: 15, perfil: "Style",    emoji: "🎁", nombre: "Tarjeta de tu tienda favorita", precio: 500, desc: "La libertad de elegir eso que ya tenías en mente." }
-];
+]; */
+
+let CATALOGO = [];
+async function cargarCatalogoDesdeBD() {
+  try {
+    const res = await fetch('/api/productos');
+    CATALOGO = await res.json();
+  } catch (e) {
+    console.error('Error cargando productos desde BD:', e);
+  }
+}
+cargarCatalogoDesdeBD();
+
+htmlProducto
 
 let listaDeseos = [];            // ids de productos de quien está en turno
 let filtroCatalogo = "Todos";
@@ -577,7 +590,7 @@ const productoPorId = id => CATALOGO.find(p => p.id === id);
 function htmlProducto(p, conBoton) {
   return `
     <div class="wish-item">
-      <div class="product-img theme-${p.perfil}">${p.emoji}</div>
+      <img class="product-img theme-${p.perfil}" src="${escapeHtml(p.img)}" alt="${escapeHtml(p.nombre)}" loading="lazy">
       <div class="wish-info">
         <span class="eyebrow">${p.perfil}</span>
         <strong>${p.nombre}</strong>
@@ -650,7 +663,7 @@ function renderCatalogo() {
       const agregado = listaDeseos.includes(p.id);
       return `
         <div class="catalog-item">
-          <div class="product-img sm theme-${p.perfil}">${p.emoji}</div>
+          <img class="product-img sm theme-${p.perfil}" src="${escapeHtml(p.img)}" alt="${escapeHtml(p.nombre)}" loading="lazy">
           <div>
             <strong>${p.nombre}</strong>
             <p class="caption">${p.desc}</p>
@@ -926,3 +939,105 @@ function mostrarResumenSorteo() {
 // ---------- ARRANQUE ----------
 renderizarLista();
 showView("view-lobby");
+
+async function generarReciboCompra() {
+  const btn = document.getElementById('btn-generate-ticket');
+  const box = document.getElementById('receipt-box');
+  if (btn && btn.disabled) return;
+
+  const pareja = sorteo.parejas[sorteo.turno];
+  const registro = resultados.find(r => r.nombre === pareja.para);
+  const deseosIds = registro ? (registro.deseos || []) : [];
+
+  if (deseosIds.length === 0) {
+    box.classList.remove('hidden');
+    box.innerHTML = `<p class="error-text text-center">no hay regalos seleccionados</p>`;
+    return;
+  }
+
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Generando ticket...';
+  }
+
+  const mapa = new Map();
+  deseosIds.forEach(id => {
+    const prod = productoPorId(id);
+    if (!prod) return;
+    if (!mapa.has(id)) mapa.set(id, { ...prod, cantidad: 0, subtotal: 0 });
+    const item = mapa.get(id);
+    item.cantidad += 1;
+    item.subtotal = item.cantidad * item.precio;
+  });
+
+  const items = Array.from(mapa.values());
+  const sala = document.querySelector('.room-badge').textContent.replace('SALA:', '').trim();
+
+  try {
+    const res = await fetch('/api/compras', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sala, participante: pareja.para, metodo_pago: 'tarjeta_credito', items })
+    });
+    if (!res.ok) throw new Error('Error al guardar compra');
+    const ticket = await res.json();
+
+    box.classList.remove('hidden');
+    box.innerHTML = `
+      <div class="ticket-vertical">
+        <div class="ticket-head">
+          <strong>WISH LIST · TICKET DE COMPRA</strong>
+          <span>Folio: ${ticket.folio}</span>
+          <span>Sala: ${ticket.sala}</span>
+          <span>Regalo para: ${escapeHtml(ticket.participante)}</span>
+          <span>${ticket.fecha}</span>
+        </div>
+        <hr class="ticket-line">
+        <div class="ticket-items">
+          ${ticket.items.map(i => `
+            <div class="ticket-row">
+              <span>${i.cantidad}x ${escapeHtml(i.nombre)}</span>
+              <strong>${formatoPrecio(i.subtotal)}</strong>
+            </div>
+          `).join('')}
+        </div>
+        <hr class="ticket-line">
+        <div class="ticket-total">
+          <span>TOTAL A PAGAR</span>
+          <strong>${formatoPrecio(ticket.total)}</strong>
+        </div>
+        <p class="caption text-center mt-1">Presenta este ticket en caja</p>
+      </div>
+    `;
+
+    if (btn) btn.textContent = '✓ Ticket generado';
+  } catch (err) {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = '🧾 Generar ticket de compra';
+    }
+    box.classList.remove('hidden');
+    box.innerHTML = `<p class="error-text text-center">No se pudo generar el ticket. Intenta de nuevo.</p>`;
+  }
+}
+
+function limpiarTicketTurno() {
+  const box = document.getElementById('receipt-box');
+  const btn = document.getElementById('btn-generate-ticket');
+  if (box) {
+    box.classList.add('hidden');
+    box.innerHTML = '';
+  }
+  if (btn) {
+    btn.disabled = false;
+    btn.textContent = '🧾 Generar ticket de compra';
+  }
+}
+
+function prepararTurnoSorteo() {
+  limpiarTicketTurno();
+  const pareja = sorteo.parejas[sorteo.turno];
+  document.getElementById("draw-turn-name").textContent = pareja.de;
+  document.getElementById("draw-turn-num").textContent = String(sorteo.turno + 1).padStart(2, "0");
+  showView("view-draw-turn");
+}

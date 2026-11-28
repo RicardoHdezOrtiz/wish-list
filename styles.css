@@ -664,3 +664,37 @@ h2 { font-size: 1.9rem; line-height: 1.15; letter-spacing: -0.02em; }
   .wish-item .product-img { width: 56px; height: 56px; font-size: 1.6rem; }
   .wish-side { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; }
 }
+
+.product-img {
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+  object-fit: cover;
+  display: block;
+  flex-shrink: 0;
+}
+.product-img.sm {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+}
+.ticket-vertical {
+  max-width: 320px;
+  margin: 0 auto;
+  background: #FFFDF7;
+  border: 1.5px dashed #B6AEE0;
+  border-radius: 12px;
+  padding: 20px 18px;
+  font-family: monospace;
+  font-size: 0.88rem;
+}
+.ticket-head { display: flex; flex-direction: column; text-align: center; gap: 3px; }
+.ticket-line { border: none; border-top: 1px dashed #C8C4B8; margin: 12px 0; }
+.ticket-row, .ticket-total { display: flex; justify-content: space-between; margin: 6px 0; }
+.ticket-total { font-size: 1.05rem; }
+
+.btn-outline:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: var(--bg);
+}
